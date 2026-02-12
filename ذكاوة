@@ -1,0 +1,126 @@
+<script>
+
+let timeLeft = 15;
+let timer;
+let currentStage = 0;
+let score = 0;
+
+// 🟢 سهلة
+let easy = [
+{q:"كم عدد أيام الأسبوع؟",a:"7"},
+{q:"عاصمة السعودية؟",a:"الرياض"},
+{q:"ناتج 5+5؟",a:"10"},
+{q:"كم ضلع للمثلث؟",a:"3"},
+{q:"لون السماء الصافي؟",a:"أزرق"},
+{q:"كم عدد أصابع اليد؟",a:"5"},
+];
+
+// 🟡 متوسطة
+let medium = [
+{q:"ناتج 12 ÷ 3 + 4 ؟",a:"8"},
+{q:"شيء له أسنان ولا يعض؟",a:"المشط"},
+{q:"عدد حروف كلمة مدرسة؟",a:"6"},
+{q:"ما هو العدد التالي 3,6,9,؟",a:"12"},
+{q:"شيء كلما زاد نقص؟",a:"العمر"},
+{q:"ناتج 7×6؟",a:"42"},
+];
+
+// 🔴 صعبة
+let hard = [
+{q:"أنا بداية النهاية ونهاية الزمان والمكان؟",a:"حرف النون"},
+{q:"عدد يقبل القسمة على 2 و3 و5 وأصغر من 50؟",a:"30"},
+{q:"شيء يمشي بلا قدمين ويبكي بلا عينين؟",a:"السحاب"},
+{q:"ناتج (5×5)-10÷2؟",a:"20"},
+{q:"شيء إذا كسرته لا يصدر صوت؟",a:"الوعد"},
+{q:"ما هو العدد الذي مربعه 81؟",a:"9"},
+{q:"شيء يدخل الماء ولا يبتل؟",a:"الضوء"},
+{q:"ما هو أصغر عدد أولي؟",a:"2"},
+];
+
+// خلط عشوائي
+function shuffle(array){
+    return array.sort(() => Math.random() - 0.5);
+}
+
+easy = shuffle(easy).slice(0,5);
+medium = shuffle(medium).slice(0,5);
+hard = shuffle(hard).slice(0,10);
+
+let questions = [...easy, ...medium, ...hard];
+
+function startTimer(){
+    timeLeft = 15;
+    if(currentStage >= 10) timeLeft = 10; // الصعب أقل وقت
+
+    document.getElementById("timer").innerText = "الوقت: " + timeLeft;
+    clearInterval(timer);
+    timer = setInterval(function(){
+        timeLeft--;
+        document.getElementById("timer").innerText = "الوقت: " + timeLeft;
+
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            nextQuestion();
+        }
+    },1000);
+}
+
+function loadQuestion(){
+    if(currentStage >= questions.length){
+        showResult();
+        return;
+    }
+
+    document.getElementById("stage").innerText =
+    "السؤال " + (currentStage+1) + " / 20";
+
+    document.getElementById("question").innerText =
+    questions[currentStage].q;
+
+    document.getElementById("answer").value = "";
+    document.getElementById("result").innerText = "";
+    startTimer();
+}
+
+function checkAnswer(){
+    let userAnswer = document.getElementById("answer").value.trim();
+
+    if(userAnswer == questions[currentStage].a){
+        score++;
+    }
+
+    clearInterval(timer);
+    nextQuestion();
+}
+
+function nextQuestion(){
+    currentStage++;
+    loadQuestion();
+}
+
+function showResult(){
+    let percentage = Math.round((score/20)*100);
+    let level = "";
+
+    if(score <= 7){
+        level = "🧠 تحتاج تركيز أكثر";
+    }else if(score <= 14){
+        level = "👍 ذكاء جيد";
+    }else if(score <= 18){
+        level = "🔥 ذكي جدًا";
+    }else{
+        level = "👑 عبقري رسميًا";
+    }
+
+    document.body.innerHTML = `
+    <h1>🎉 انتهت اللعبة</h1>
+    <h2>درجتك: ${score} / 20</h2>
+    <h2>النسبة: ${percentage}%</h2>
+    <h2>التقييم: ${level}</h2>
+    <button onclick="location.reload()">إعادة اللعب</button>
+    `;
+}
+
+loadQuestion();
+
+</script>
